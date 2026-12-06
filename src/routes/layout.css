@@ -1,0 +1,382 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+
+/*
+ * Design tokens, synced by hand from docs/brand-guidelines.md (Noir & Oro).
+ * The default Tailwind palette is cleared on purpose so only these colours
+ * can be used: any new colour has to be added (and justified) there first.
+ *
+ *  ink          #0F0E0C  page background, warm black
+ *  surface      #1A1814  raised blocks (ticket, prize cells, facts)
+ *  line         #2E2A23  decorative hairlines only (1.35:1)
+ *  line-strong  #706755  input borders, UI boundaries (3.45:1, WCAG 1.4.11)
+ *  fg           #F3ECDF  body text, ivory (16.4:1 on ink)
+ *  fg-muted     #AAA192  secondary text (7.55:1 on ink)
+ *  accent       #D6B064  gold, CTA background, numerals, rules
+ *  accent-hover #E4C587  CTA hover
+ *  accent-text  #E2C27F  gold for text and focus on dark (11.3:1)
+ *  on-accent    #15120D  text on gold (9.1:1)
+ *  gold-deep    #8A6526  shadow side of gold gradients only
+ */
+@theme {
+	--color-*: initial;
+	--color-ink: #0f0e0c;
+	--color-surface: #1a1814;
+	--color-line: #2e2a23;
+	--color-line-strong: #706755;
+	--color-fg: #f3ecdf;
+	--color-fg-muted: #aaa192;
+	--color-accent: #d6b064;
+	--color-accent-hover: #e4c587;
+	--color-accent-text: #e2c27f;
+	--color-on-accent: #15120d;
+	--color-gold-deep: #8a6526;
+
+	--font-display:
+		'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+	--font-sans: 'Hanken Grotesk Variable', 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+
+	/* One shape rule for the page: 2px on every surface and control. */
+	--radius-sm: 2px;
+
+	--ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Layer scale for the hero stack. Everything else stays in normal flow. */
+:root {
+	--z-scene: 0;
+	--z-scrim: 1;
+	--z-content: 2;
+	--z-header: 10;
+	--header-h: 4rem;
+
+	color-scheme: dark;
+}
+
+@layer base {
+	html {
+		background-color: var(--color-ink);
+		color: var(--color-fg);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		text-rendering: optimizeLegibility;
+		scroll-padding-top: calc(var(--header-h) + 1rem);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+
+	body {
+		min-height: 100dvh;
+		line-height: 1.6;
+	}
+
+	/* Cormorant defaults to old-style figures, where 0 reads as "o". */
+	h1,
+	h2,
+	h3,
+	.font-display {
+		font-variant-numeric: lining-nums;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-display);
+		font-weight: 500;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	p {
+		text-wrap: pretty;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent-text);
+		outline-offset: 3px;
+		border-radius: var(--radius-sm);
+	}
+
+	::selection {
+		background-color: var(--color-accent);
+		color: var(--color-on-accent);
+	}
+}
+
+@layer components {
+	/* Primary action: always "Comprar número", always to WhatsApp. Gold, like the coins. */
+	.btn-primary {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.6rem;
+		min-height: 3rem;
+		padding-inline: 1.5rem;
+		border-radius: var(--radius-sm);
+		background-color: var(--color-accent);
+		/* Light from the top-left, same as the hero key light. */
+		background-image: linear-gradient(
+			135deg,
+			rgb(255 246 222 / 0.32),
+			transparent 45%,
+			rgb(138 101 38 / 0.28)
+		);
+		color: var(--color-on-accent);
+		font-weight: 600;
+		white-space: nowrap;
+		transition:
+			background-color 160ms ease,
+			transform 160ms ease;
+	}
+
+	.btn-primary:hover {
+		background-color: var(--color-accent-hover);
+	}
+
+	.btn-primary:active {
+		transform: translateY(1px);
+	}
+
+	.btn-secondary {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 3rem;
+		padding-inline: 1.25rem;
+		border: 1px solid var(--color-line-strong);
+		border-radius: var(--radius-sm);
+		color: var(--color-fg);
+		font-weight: 500;
+		white-space: nowrap;
+		transition:
+			border-color 160ms ease,
+			transform 160ms ease;
+	}
+
+	.btn-secondary:hover {
+		border-color: var(--color-accent-text);
+	}
+
+	.btn-secondary:active {
+		transform: translateY(1px);
+	}
+
+	.link {
+		color: var(--color-fg);
+		text-decoration: underline;
+		text-decoration-color: var(--color-line-strong);
+		text-underline-offset: 0.3em;
+		transition: text-decoration-color 160ms ease;
+	}
+
+	.link:hover {
+		text-decoration-color: var(--color-accent-text);
+	}
+
+	/* Section label: short gold rule + tracked caps. */
+	.eyebrow {
+		display: flex;
+		align-items: center;
+		gap: 0.875rem;
+		color: var(--color-accent-text);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+	}
+
+	.eyebrow::before {
+		content: '';
+		width: 2.5rem;
+		height: 1px;
+		background-color: var(--color-accent);
+	}
+
+	/* Gold emphasis inside display headings (one phrase per heading, max). */
+	.gold-italic {
+		font-style: italic;
+		font-weight: 500;
+		color: var(--color-accent-text);
+	}
+
+	/* Metallic gold type for amounts and the ticket number. Solid colour where clip is unsupported. */
+	.gold-foil {
+		color: var(--color-accent-text);
+	}
+
+	@supports (background-clip: text) {
+		.gold-foil {
+			background: linear-gradient(
+				170deg,
+				#f6e6b8 0%,
+				var(--color-accent) 45%,
+				#f1d79a 62%,
+				var(--color-gold-deep) 100%
+			);
+			background-clip: text;
+			color: transparent;
+		}
+	}
+
+	.shell {
+		width: 100%;
+		max-width: 80rem;
+		margin-inline: auto;
+		padding-inline: 1rem;
+	}
+
+	@media (width >= 40rem) {
+		/* Section label: short gold rule + tracked caps. */
+		.eyebrow {
+			display: flex;
+			align-items: center;
+			gap: 0.875rem;
+			color: var(--color-accent-text);
+			font-size: 0.75rem;
+			font-weight: 600;
+			letter-spacing: 0.22em;
+			text-transform: uppercase;
+		}
+
+		.eyebrow::before {
+			content: '';
+			width: 2.5rem;
+			height: 1px;
+			background-color: var(--color-accent);
+		}
+
+		/* Gold emphasis inside display headings (one phrase per heading, max). */
+		.gold-italic {
+			font-style: italic;
+			font-weight: 500;
+			color: var(--color-accent-text);
+		}
+
+		.shell {
+			padding-inline: 1.5rem;
+		}
+	}
+
+	@media (width >= 64rem) {
+		/* Section label: short gold rule + tracked caps. */
+		.eyebrow {
+			display: flex;
+			align-items: center;
+			gap: 0.875rem;
+			color: var(--color-accent-text);
+			font-size: 0.75rem;
+			font-weight: 600;
+			letter-spacing: 0.22em;
+			text-transform: uppercase;
+		}
+
+		.eyebrow::before {
+			content: '';
+			width: 2.5rem;
+			height: 1px;
+			background-color: var(--color-accent);
+		}
+
+		/* Gold emphasis inside display headings (one phrase per heading, max). */
+		.gold-italic {
+			font-style: italic;
+			font-weight: 500;
+			color: var(--color-accent-text);
+		}
+
+		.shell {
+			padding-inline: 2.5rem;
+		}
+	}
+
+	/*
+	 * Graphite marble (Nero Marquina), generated, no image download:
+	 *   veins  = fractal noise thresholded to a thin band, stretched and rotated
+	 *   clouds = low-frequency noise as soft tonal variation
+	 *   grain  = fine noise tile for a honed-stone surface
+	 * plus two pools of warm light. Static, so it costs one raster.
+	 */
+	.marble {
+		background-color: var(--color-ink);
+		background-image:
+			radial-gradient(ellipse 55% 45% at 80% 15%, rgb(243 236 223 / 0.05), transparent 70%),
+			radial-gradient(ellipse 45% 55% at 5% 95%, rgb(214 176 100 / 0.06), transparent 70%),
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0016 0.005' numOctaves='4' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.91 0 0 0 0 0.87 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.16 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cg transform='rotate%28-28 800 500%29'%3E%3Crect x='-500' y='-600' width='2600' height='2200' filter='url%28%23v%29'/%3E%3C/g%3E%3C/svg%3E"),
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0015 0.003' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.91 0 0 0 0 0.87 0.5 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23c%29'/%3E%3C/svg%3E"),
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' preserveAspectRatio='none'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29'/%3E%3C/svg%3E");
+		background-size:
+			auto,
+			auto,
+			cover,
+			cover,
+			300px 300px;
+	}
+
+	/* --- App surfaces (account area and panel) --------------------------------- */
+
+	.input {
+		min-height: 2.75rem;
+		width: 100%;
+		border: 1px solid var(--color-line-strong);
+		border-radius: var(--radius-sm);
+		background-color: var(--color-ink);
+		padding-inline: 0.875rem;
+		color: var(--color-fg);
+	}
+
+	.input:focus {
+		border-color: var(--color-accent-text);
+		box-shadow: none;
+	}
+
+	.input[aria-invalid='true'] {
+		border-color: var(--color-accent-text);
+	}
+
+	.card {
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius-sm);
+		background-color: var(--color-surface);
+		padding: 1.5rem;
+	}
+
+	.data-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9375rem;
+	}
+
+	.data-table th {
+		border-bottom: 1px solid var(--color-line-strong);
+		padding: 0.625rem 0.75rem;
+		text-align: left;
+		font-weight: 500;
+		color: var(--color-fg-muted);
+	}
+
+	.data-table td {
+		border-bottom: 1px solid var(--color-line);
+		padding: 0.625rem 0.75rem;
+		vertical-align: top;
+	}
+
+	.badge {
+		display: inline-block;
+		border: 1px solid var(--color-line-strong);
+		border-radius: var(--radius-sm);
+		padding: 0.125rem 0.5rem;
+		font-size: 0.8125rem;
+		color: var(--color-fg-muted);
+	}
+
+	.badge-gold {
+		border-color: var(--color-accent);
+		color: var(--color-accent-text);
+	}
+}
